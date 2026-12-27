@@ -26,7 +26,7 @@ function task(s=''){
 }
 function analyze(s){
  let g={Tasks:[],Decisions:[],Questions:[],Updates:[]}
- for(let line of s.split(/\n+|(?<=[.!?])\s+/)){let x=line.trim().replace(/^[-]\s*/,'');if(x)g[classify(x)].push(x)}
+ for(let line of s.split(/\n+|(?<=[.!?])\s+/)){let x=line.trim().replace(/^[-•]\s*/,'');if(x)g[classify(x)].push(x)}
  const tasks=g.Tasks.map(task)
  return {notes:s,tasks,brief:['SUMMARY',...g.Decisions.concat(g.Updates,g.Tasks).slice(0,2),...['Decisions','Questions','Updates'].map(k=>'\n'+k.toUpperCase()+'\n'+(g[k].join('\n')||'None identified'))].join('\n')}
 }
@@ -35,7 +35,7 @@ if(typeof document!=='undefined'){
 let data={notes:'',tasks:[],brief:''}
 try{data=JSON.parse(localStorage.getItem('an1'))||data}catch{}
 $('notes').value=data.notes
-function save(){try{localStorage.setItem('an1',JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Storage unavailable � Keep this tab open'}}
+function save(){try{localStorage.setItem('an1',JSON.stringify(data));$('saved').textContent='Saved in this browser'}catch{$('saved').textContent='Storage unavailable · Keep this tab open'}}
 function stats(){$('stats').replaceChildren();for(let k of ['Pending','In progress','Completed','Overdue']){let el=document.createElement('div');el.className='stat';el.textContent=k;let b=document.createElement('b');b.textContent=data.tasks.filter(t=>k==='Overdue'?late(t):t.status===k).length;el.append(b);$('stats').append(el)}}
 function render(){
  stats();$('brief').textContent=data.brief||'Your summary, decisions and open questions will appear here after analysis.'
@@ -43,7 +43,7 @@ function render(){
  data.tasks.forEach((t,i)=>{
  let f=$('filter').value;if(f!=='All tasks'&&!(f==='Overdue'?late(t):t.status===f))return
  let row=document.createElement('div');row.className='task'+(late(t)?' late':'')
- for(let [k,name,choices] of [['body','Task'],['owner','Owner'],['date','Due � YYYY-MM-DD'],['priority','Priority',['High','Medium','Low']],['status','Status',['Pending','In progress','Completed']]]){
+ for(let [k,name,choices] of [['body','Task'],['owner','Owner'],['date','Due · YYYY-MM-DD'],['priority','Priority',['High','Medium','Low']],['status','Status',['Pending','In progress','Completed']]]){
  let label=document.createElement('label');label.textContent=name
  let el=document.createElement(choices?'select':k==='body'?'textarea':'input')
  if(choices)for(let c of choices)el.add(new Option(c,c))
@@ -51,7 +51,7 @@ function render(){
  el.oninput=()=>{t[k]=el.value;save();stats();row.classList.toggle('late',late(t))}
  if(k==='status')el.onchange=render
  label.append(el);row.append(label)}
- let del=document.createElement('button');del.textContent='x';del.setAttribute('aria-label','Remove task '+(i+1));del.onclick=()=>{if(confirm('Remove this task?')){data.tasks.splice(i,1);save();render()}};row.append(del);list.append(row)})
+ let del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Remove task '+(i+1));del.onclick=()=>{if(confirm('Remove this task?')){data.tasks.splice(i,1);save();render()}};row.append(del);list.append(row)})
  if(!list.children.length)list.textContent=data.tasks.length?'No matching tasks.':'No tasks yet. Analyze your notes or add a task.'
 }
 $('filter').onchange=render
@@ -62,4 +62,3 @@ $('clear').onclick=()=>{if(confirm('Clear all notes and tasks from this browser?
 $('copy').onclick=async()=>{let s=data.brief+'\n\nTASKS\n'+data.tasks.map(t=>[t.body,t.owner||'Unassigned',t.date||'Pending',t.priority,t.status].join(' | ')).join('\n');try{await navigator.clipboard.writeText(s);$('notice').textContent='Brief and tasks copied.'}catch{prompt('Select and copy',s)}}
 render()
 }
-
